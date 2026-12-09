@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ucp_config_manager,ucp.config.manager,model_ucp_epromo_config,group_ucp_manager,1,1,1,1
+access_ucp_account_manager,ucp.account.manager,model_ucp_epromo_account,group_ucp_manager,1,1,1,1
+access_ucp_account_user,ucp.account.user,model_ucp_epromo_account,group_ucp_user,1,0,0,0
+access_ucp_context_manager,ucp.context.manager,model_ucp_epromo_context,group_ucp_manager,1,1,1,1
+access_ucp_context_user,ucp.context.user,model_ucp_epromo_context,group_ucp_user,1,0,0,0
+access_ucp_product_manager,ucp.product.manager,model_ucp_epromo_product,group_ucp_manager,1,1,1,1
+access_ucp_product_user,ucp.product.user,model_ucp_epromo_product,group_ucp_user,1,1,1,0
+access_ucp_flow_manager,ucp.flow.manager,model_ucp_epromo_oauth_flow,group_ucp_manager,1,1,1,1
+access_ucp_webhook_event_manager,ucp.webhook.event.manager,model_ucp_epromo_webhook_event,group_ucp_manager,1,0,0,0
+access_ucp_webhook_event_user,ucp.webhook.event.user,model_ucp_epromo_webhook_event,group_ucp_user,1,0,0,0

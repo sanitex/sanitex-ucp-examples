@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ucp_po_delivery_option_user,ucp.epromo.po.delivery.option user,model_ucp_epromo_po_delivery_option,ucp_epromo_base.group_ucp_user,1,1,1,1

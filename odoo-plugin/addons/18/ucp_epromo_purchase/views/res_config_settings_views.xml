@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_ucp_purchase" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.ucp.purchase</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="ucp_epromo_base.res_config_settings_view_form_ucp"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='ucp_vendor']" position="after">
+                <block title="Native purchasing" name="ucp_purchase">
+                    <div class="col-12 o_setting_box">
+                        <div class="d-flex align-items-center gap-2">
+                            <field name="ucp_auto_confirm_reorder"/>
+                            <label for="ucp_auto_confirm_reorder" string="Auto-confirm nightly RFQs"
+                                   class="fw-bold"/>
+                        </div>
+                        <div class="text-muted">
+                            Confirm the purchase orders the nightly job creates — which places the
+                            ePromo credit order immediately. Off = leave them as RFQs to approve.
+                        </div>
+                    </div>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_purchase_order_form_ucp" model="ir.ui.view">
+        <field name="name">purchase.order.form.ucp</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <!-- An ePromo order is confirmed through the review: ePromo's slot, fees, minimum and VAT first. -->
+            <xpath expr="//button[@id='draft_confirm']" position="attributes">
+                <attribute name="invisible">state != 'draft' or (ucp_context_id and not ucp_order_id)</attribute>
+            </xpath>
+            <xpath expr="//button[@id='bid_confirm']" position="attributes">
+                <attribute name="invisible">state != 'sent' or (ucp_context_id and not ucp_order_id)</attribute>
+            </xpath>
+            <!-- an ePromo order goes to ePromo through the plugin, never by email. -->
+            <xpath expr="(//header/button[@name='action_rfq_send'])[1]" position="attributes">
+                <attribute name="invisible">state != 'draft' or ucp_context_id</attribute>
+            </xpath>
+            <xpath expr="(//header/button[@name='action_rfq_send'])[2]" position="attributes">
+                <attribute name="invisible">state != 'sent' or ucp_context_id</attribute>
+            </xpath>
+            <xpath expr="(//header/button[@name='action_rfq_send'])[3]" position="attributes">
+                <attribute name="invisible">state != 'purchase' or ucp_context_id</attribute>
+            </xpath>
+            <header position="inside">
+                <button name="action_ucp_review" type="object" string="Confirm Order" class="oe_highlight"
+                        invisible="not ucp_context_id or ucp_order_id or state not in ('draft','sent')"
+                        data-hotkey="q"
+                        help="Asks ePromo for the delivery slots, fees and totals and shows them before anything is ordered."/>
+                <button name="action_open_ucp_order" type="object" string="Open ePromo order"
+                        class="btn-secondary" invisible="not ucp_permalink_url"/>
+                <!-- ePromo's catalogue for this order's channel, adding to this order. -->
+                <button name="action_ucp_catalogue" type="object" string="ePromo catalogue" class="btn-secondary"
+                        invisible="not ucp_context_id or state not in ('draft','sent')"
+                        help="Search ePromo's catalogue with this company's prices and stock; Add puts the item on this order."/>
+            </header>
+            <field name="partner_id" position="after">
+                <field name="ucp_context_id" readonly="1" invisible="not ucp_context_id"/>
+                <field name="ucp_credit_info" readonly="1" invisible="not ucp_context_id"
+                       string="ePromo credit"/>
+                <label for="ucp_order_number" invisible="not ucp_order_id"/>
+                <div class="o_row" invisible="not ucp_order_id">
+                    <field name="ucp_order_number" readonly="1"/>
+                    <button name="action_ucp_fetch_order_number" type="object"
+                            string="Get order number" class="btn-link p-0"
+                            invisible="ucp_order_number"/>
+                </div>
+                <field name="ucp_order_id" readonly="1" invisible="not ucp_order_id"
+                       groups="base.group_no_one"/>
+                <field name="ucp_order_status" invisible="not ucp_order_status"/>
+                <field name="ucp_payment_status" invisible="not ucp_payment_status"/>
+                <field name="ucp_permalink_url" widget="url" readonly="1"
+                       invisible="not ucp_permalink_url"/>
+                <field name="ucp_debt_cover_percent" readonly="1"
+                       invisible="not ucp_debt_cover_percent"/>
+                <field name="ucp_vat_ok" invisible="1"/>
+                <field name="ucp_vat_check" readonly="1"
+                       invisible="not ucp_order_id or not ucp_vat_check or not ucp_vat_ok"/>
+            </field>
+            <!-- ePromo's stock next to each line, as when the line was priced. -->
+            <xpath expr="//field[@name='order_line']//field[@name='product_qty']" position="after">
+                <field name="ucp_stock_text" optional="show" readonly="1"
+                       column_invisible="not parent.ucp_context_id"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']" position="before">
+                <div class="alert alert-warning mb-2" role="alert" invisible="not ucp_epromo_hint">
+                    <i class="fa fa-exclamation-triangle me-1" title="Warning"/>
+                    <field name="ucp_epromo_hint" nolabel="1" readonly="1" class="d-inline"/>
+                </div>
+                <div class="alert alert-danger mb-2" role="alert"
+                     invisible="not ucp_order_id or ucp_vat_ok or not ucp_vat_check">
+                    <i class="fa fa-exclamation-triangle me-1" title="Warning"/>
+                    <field name="ucp_vat_check" nolabel="1" readonly="1" class="d-inline"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The review Confirm Order opens: ePromo's answer for this exact order, nothing placed yet. -->
+    <record id="view_purchase_order_ucp_review" model="ir.ui.view">
+        <field name="name">purchase.order.ucp.review</field>
+        <field name="model">purchase.order</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Review ePromo order">
+                <field name="ucp_delivery_option_ids" invisible="1"/>
+                <field name="ucp_min_order_ok" invisible="1"/>
+                <field name="ucp_credit_ok" invisible="1"/>
+                <field name="ucp_vat_ok" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="state" invisible="1"/>
+                <div class="alert alert-danger mb-2" role="alert" invisible="ucp_min_order_ok">
+                    <i class="fa fa-exclamation-triangle me-1" title="Below minimum"/>
+                    <field name="ucp_min_order_info" nolabel="1" readonly="1" class="d-inline"/>.
+                    Add to the order and confirm again.
+                </div>
+                <div class="alert alert-danger mb-2" role="alert" invisible="ucp_credit_ok">
+                    <i class="fa fa-exclamation-triangle me-1" title="No credit"/>
+                    <strong>Can't be placed on credit.</strong>
+                    <field name="ucp_credit_note" nolabel="1" readonly="1" class="d-inline"/>
+                    Settle open ePromo invoices or ask ePromo to raise the credit limit, or make the order smaller, then confirm again.
+                </div>
+                <div class="alert alert-warning mb-2" role="alert" invisible="not ucp_quote_messages">
+                    <field name="ucp_quote_messages" nolabel="1" readonly="1"/>
+                </div>
+                <div class="alert alert-danger mb-2" role="alert" invisible="ucp_vat_ok or not ucp_vat_check">
+                    <i class="fa fa-exclamation-triangle me-1" title="VAT differs"/>
+                    <field name="ucp_vat_check" nolabel="1" readonly="1" class="d-inline"/>
+                </div>
+                <group>
+                    <group>
+                        <field name="ucp_context_id" readonly="1" string="For"/>
+                        <field name="ucp_delivery_option_id" string="Delivery" required="1"
+                               invisible="not ucp_delivery_option_ids"
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="ucp_free_delivery_info" readonly="1" invisible="not ucp_free_delivery_info"/>
+                    </group>
+                    <group>
+                        <field name="ucp_credit_info" readonly="1" string="ePromo credit"/>
+                        <field name="ucp_min_order_info" readonly="1" string="Minimum order"
+                               invisible="not ucp_min_order_ok"/>
+                    </group>
+                </group>
+                <field name="order_line" readonly="1" force_save="1" nolabel="1">
+                    <list>
+                        <field name="display_type" column_invisible="1"/>
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="product_id"/>
+                        <field name="product_qty" string="Quantity"/>
+                        <field name="price_unit" string="ePromo price"/>
+                        <field name="tax_ids" widget="many2many_tags"/>
+                        <field name="price_subtotal" string="Amount"/>
+                    </list>
+                </field>
+                <group class="oe_subtotal_footer">
+                    <field name="amount_untaxed"/>
+                    <field name="amount_tax"/>
+                    <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                </group>
+                <footer>
+                    <button name="action_ucp_place" type="object" string="Place order" class="btn-primary"
+                            invisible="not ucp_min_order_ok or not ucp_credit_ok" data-hotkey="q"/>
+                    <button name="action_ucp_back" type="object" string="Back" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_purchase_order_tree_ucp" model="ir.ui.view">
+        <field name="name">purchase.order.tree.ucp</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="ucp_context_id" optional="show"/>
+                <field name="ucp_order_number" optional="show"/>
+                <field name="ucp_order_status" optional="show"/>
+                <field name="ucp_order_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Opened from an order: says which order Add puts items on. -->
+    <record id="view_ucp_catalog_search_form_po" model="ir.ui.view">
+        <field name="name">ucp.epromo.catalog.search.form.po</field>
+        <field name="model">ucp.epromo.catalog.search</field>
+        <field name="inherit_id" ref="ucp_epromo_base.view_ucp_catalog_search_form"/>
+        <field name="arch" type="xml">
+            <field name="query" position="after">
+                <field name="purchase_id" invisible="not purchase_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="action_ucp_purchase_orders" model="ir.actions.act_window">
+        <field name="name">ePromo Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('ucp_context_id', '!=', False)]</field>
+    </record>
+
+</odoo>

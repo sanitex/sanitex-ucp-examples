@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_ucp_product_tree" model="ir.ui.view">
+        <field name="name">ucp.epromo.product.tree</field>
+        <field name="model">ucp.epromo.product</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="product_id"/>
+                <field name="epromo_item_id"/>
+                <field name="epromo_title"/>
+                <field name="measure_unit"/>
+                <field name="packaging_amount"/>
+                <field name="minimum_quantity"/>
+                <field name="quantity_increment"/>
+                <field name="order_uom_id" optional="show"/>
+                <field name="epromo_per_order_unit" optional="show"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ucp_product_form" model="ir.ui.view">
+        <field name="name">ucp.epromo.product.form</field>
+        <field name="model">ucp.epromo.product</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="epromo_item_id"/>
+                            <field name="epromo_title"/>
+                        </group>
+                        <group>
+                            <field name="measure_unit"/>
+                            <field name="packaging_amount"/>
+                            <field name="minimum_quantity"/>
+                            <field name="quantity_increment"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <!-- the buyer's own unit, e.g. a box of 12 or a 25 kg bag. -->
+                    <group string="Ordering in your own unit">
+                        <group>
+                            <field name="order_uom_id" options="{'no_create': True}"/>
+                            <field name="epromo_per_order_unit"/>
+                        </group>
+                        <div class="text-muted">
+                            Leave these as they are to order in ePromo's units. To order this product by the box or
+                            the bag, choose that unit and say how many of ePromo's units it is: 1 box = 12 vnt.,
+                            1 bag = 25 kg. Quantities and prices on orders are then in your unit; ePromo gets its own.
+                        </div>
+                    </group>
+                </sheet>
+                <!-- Shown when opened from the catalogue's Map: saving closes the dialog on every Odoo version. -->
+                <footer>
+                    <button string="Save" special="save" class="btn-primary" data-hotkey="s"/>
+                    <button string="Discard" special="cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ucp_product" model="ir.actions.act_window">
+        <field name="name">Product Mapping</field>
+        <field name="res_model">ucp.epromo.product</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

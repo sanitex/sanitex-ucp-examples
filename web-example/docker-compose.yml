@@ -1,0 +1,30 @@
+# UCP storefront example — single-service compose.
+#
+# Runs the storefront on http://localhost:3000. Register that redirect URI
+# (http://localhost:3000/callback) and profile URL (/.well-known/ucp) with each
+# merchant to get a client id, and put the ids in a `.env` file next to this one.
+#
+#   docker compose up --build
+#
+# Discovery defaults to each merchant's production profile. Override any value by exporting a shell var or putting it in a `.env` file
+# next to this compose file (compose interpolates `.env`, NOT `.env.local`).
+services:
+  storefront:
+    build: .
+    image: ucp-storefront-example
+    container_name: ucp-storefront-example
+    ports:
+      - "3000:3000"
+    environment:
+      UCP_DISCOVERY_URL: ${UCP_DISCOVERY_URL:-https://ucp.epromo.lt/.well-known/ucp}
+      # Public PKCE client ids — not secrets.
+      UCP_CLIENT_ID: ${UCP_CLIENT_ID:-}
+      OFFICEDAY_UCP_DISCOVERY_URL: ${OFFICEDAY_UCP_DISCOVERY_URL:-https://ucp.officeday.lt/.well-known/ucp}
+      OFFICEDAY_UCP_CLIENT_ID: ${OFFICEDAY_UCP_CLIENT_ID:-}
+      UCP_REDIRECT_URI: ${UCP_REDIRECT_URI:-http://localhost:3000/callback}
+      UCP_AGENT_PROFILE: ${UCP_AGENT_PROFILE:-http://localhost:3000/.well-known/ucp}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      # Encrypts the session cookie. CHANGE THIS for any non-local deployment:
+      #   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+      SESSION_SECRET: ${SESSION_SECRET:-dev-only-insecure-secret-change-me-please-32bytes-minimum}
+    restart: unless-stopped

@@ -1,0 +1,62 @@
+# ePromo UCP procurement for Odoo 13 (testing; customers install without Docker, see the guide).
+#   docker compose -f docker-compose.13.yml up      → http://localhost:8070
+# Uses port 8070 like the Odoo 18 stack (the same ePromo client and redirect), so run one at a time.
+name: odoo-13
+
+services:
+  db:
+    image: postgres:12
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      POSTGRES_DB: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "odoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  odoo:
+    # Odoo 13 ships without cryptography (the webhook signatures need it); the guide installs it the same way.
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM odoo:13
+        USER root
+        RUN python3 -m pip install --no-cache-dir --upgrade "pip<24" && python3 -m pip install --no-cache-dir "cryptography>=3.4,<42"
+        USER odoo
+    image: odoo-ucp:13
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${ODOO_PORT:-8070}:8069"
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+      ODOO_DB: odoo
+      UCP_ADDON: "ucp_epromo_purchase"
+      SEED_SAMPLE: "1"
+      # Another company and kitchens for the sample data (scripts/seed_sample.py).
+      EPROMO_COMPANY: "${EPROMO_COMPANY:-}"
+      EPROMO_KITCHENS: "${EPROMO_KITCHENS:-}"
+      EXTRA_MODULES: "point_of_sale,pos_restaurant,purchase,mrp,l10n_generic_coa"
+      EPROMO_PUBLIC_URL: "http://localhost:${ODOO_PORT:-8070}"
+      # Your ePromo client id (registered for this redirect + profile) and ePromo host; put them in a .env
+      # file next to this one. Empty base URL = production.
+      EPROMO_CLIENT_ID: "${EPROMO_CLIENT_ID:-}"
+      EPROMO_BASE_URL: "${EPROMO_BASE_URL:-}"
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./addons/13:/mnt/extra-addons
+      - ./odoo.conf:/etc/odoo/odoo.conf:ro
+      - ./entrypoint.sh:/entrypoint-ucp.sh:ro
+      - ./scripts:/mnt/scripts:ro
+    entrypoint: ["/bin/bash", "/entrypoint-ucp.sh"]
+
+volumes:
+  db-data:
+  odoo-data:

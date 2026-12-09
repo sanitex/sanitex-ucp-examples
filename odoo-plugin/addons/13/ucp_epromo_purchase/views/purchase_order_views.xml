@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_purchase_order_form_ucp" model="ir.ui.view">
+        <field name="name">purchase.order.form.ucp</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <!-- An ePromo order is confirmed through the review: ePromo's slot, fees, minimum and VAT first. -->
+            <xpath expr="//button[@id='draft_confirm']" position="attributes">
+                <attribute name="attrs">{'invisible': ['|', ('state', '!=', 'draft'), '&amp;', ('ucp_context_id', '!=', False), ('ucp_order_id', '=', False)]}</attribute>
+                <attribute name="states"></attribute>
+            </xpath>
+            <xpath expr="//button[@id='bid_confirm']" position="attributes">
+                <attribute name="attrs">{'invisible': ['|', ('state', '!=', 'sent'), '&amp;', ('ucp_context_id', '!=', False), ('ucp_order_id', '=', False)]}</attribute>
+                <attribute name="states"></attribute>
+            </xpath>
+            <!-- an ePromo order goes to ePromo through the plugin, never by email. -->
+            <xpath expr="(//header/button[@name='action_rfq_send'])[1]" position="attributes">
+                <attribute name="attrs">{'invisible': ['|', ('state', '!=', 'draft'), ('ucp_context_id', '!=', False)]}</attribute>
+                <attribute name="states"></attribute>
+            </xpath>
+            <xpath expr="(//header/button[@name='action_rfq_send'])[2]" position="attributes">
+                <attribute name="attrs">{'invisible': ['|', ('state', '!=', 'sent'), ('ucp_context_id', '!=', False)]}</attribute>
+                <attribute name="states"></attribute>
+            </xpath>
+            <xpath expr="(//header/button[@name='action_rfq_send'])[3]" position="attributes">
+                <attribute name="attrs">{'invisible': ['|', ('state', '!=', 'purchase'), ('ucp_context_id', '!=', False)]}</attribute>
+                <attribute name="states"></attribute>
+            </xpath>
+            <header position="inside">
+                <button name="action_ucp_review" type="object" string="Confirm Order" class="oe_highlight"
+                       
+                        data-hotkey="q"
+                        help="Asks ePromo for the delivery slots, fees and totals and shows them before anything is ordered." attrs="{'invisible': ['|', '|', ('ucp_context_id', '=', False), ('ucp_order_id', '!=', False), ('state', 'not in', ('draft', 'sent'))]}"/>
+                <button name="action_open_ucp_order" type="object" string="Open ePromo order"
+                        class="btn-secondary" attrs="{'invisible': [('ucp_permalink_url', '=', False)]}"/>
+                <!-- ePromo's catalogue for this order's channel, adding to this order. -->
+                <button name="action_ucp_catalogue" type="object" string="ePromo catalogue" class="btn-secondary"
+                       
+                        help="Search ePromo's catalogue with this company's prices and stock; Add puts the item on this order." attrs="{'invisible': ['|', ('ucp_context_id', '=', False), ('state', 'not in', ('draft', 'sent'))]}"/>
+            </header>
+            <field name="partner_id" position="after">
+                <field name="ucp_context_id" readonly="1" attrs="{'invisible': [('ucp_context_id', '=', False)]}"/>
+                <field name="ucp_credit_info" readonly="1"
+                       string="ePromo credit" attrs="{'invisible': [('ucp_context_id', '=', False)]}"/>
+                <label for="ucp_order_number" attrs="{'invisible': [('ucp_order_id', '=', False)]}"/>
+                <div class="o_row" attrs="{'invisible': [('ucp_order_id', '=', False)]}">
+                    <field name="ucp_order_number" readonly="1"/>
+                    <button name="action_ucp_fetch_order_number" type="object"
+                            string="Get order number" class="btn-link p-0" attrs="{'invisible': [('ucp_order_number', '!=', False)]}"
+                           />
+                </div>
+                <field name="ucp_order_id" readonly="1"
+                       groups="base.group_no_one" attrs="{'invisible': [('ucp_order_id', '=', False)]}"/>
+                <field name="ucp_order_status" attrs="{'invisible': [('ucp_order_status', '=', False)]}"/>
+                <field name="ucp_payment_status" attrs="{'invisible': [('ucp_payment_status', '=', False)]}"/>
+                <field name="ucp_permalink_url" widget="url" readonly="1" attrs="{'invisible': [('ucp_permalink_url', '=', False)]}"
+                      />
+                <field name="ucp_debt_cover_percent" readonly="1" attrs="{'invisible': [('ucp_debt_cover_percent', '=', 0)]}"
+                      />
+                <field name="ucp_vat_ok" invisible="1"/>
+                <field name="ucp_vat_check" readonly="1" attrs="{'invisible': ['|', '|', ('ucp_order_id', '=', False), ('ucp_vat_check', '=', False), ('ucp_vat_ok', '=', False)]}"
+                      />
+            </field>
+            <!-- ePromo's stock next to each line, as when the line was priced. -->
+            <xpath expr="//field[@name='order_line']//field[@name='product_qty']" position="after">
+                <field name="ucp_stock_text" optional="show" readonly="1" attrs="{'column_invisible': [('parent.ucp_context_id', '=', False)]}"
+                      />
+            </xpath>
+            <xpath expr="//field[@name='order_line']" position="before">
+                <div class="alert alert-warning mb-2" role="alert" attrs="{'invisible': [('ucp_epromo_hint', '=', False)]}">
+                    <i class="fa fa-exclamation-triangle mr-1" title="Warning"/>
+                    <field name="ucp_epromo_hint" nolabel="1" readonly="1" class="d-inline"/>
+                </div>
+                <div class="alert alert-danger mb-2" role="alert" attrs="{'invisible': ['|', '|', ('ucp_order_id', '=', False), ('ucp_vat_ok', '!=', False), ('ucp_vat_check', '=', False)]}"
+                    >
+                    <i class="fa fa-exclamation-triangle mr-1" title="Warning"/>
+                    <field name="ucp_vat_check" nolabel="1" readonly="1" class="d-inline"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The review Confirm Order opens: ePromo's answer for this exact order, nothing placed yet. -->
+    <record id="view_purchase_order_ucp_review" model="ir.ui.view">
+        <field name="name">purchase.order.ucp.review</field>
+        <field name="model">purchase.order</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Review ePromo order">
+                <field name="ucp_delivery_option_ids" invisible="1"/>
+                <field name="ucp_min_order_ok" invisible="1"/>
+                <field name="ucp_credit_ok" invisible="1"/>
+                <field name="ucp_vat_ok" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="state" invisible="1"/>
+                <div class="alert alert-danger mb-2" role="alert" attrs="{'invisible': [('ucp_min_order_ok', '!=', False)]}">
+                    <i class="fa fa-exclamation-triangle mr-1" title="Below minimum"/>
+                    <field name="ucp_min_order_info" nolabel="1" readonly="1" class="d-inline"/>.
+                    Add to the order and confirm again.
+                </div>
+                <div class="alert alert-danger mb-2" role="alert" attrs="{'invisible': [('ucp_credit_ok', '!=', False)]}">
+                    <i class="fa fa-exclamation-triangle mr-1" title="No credit"/>
+                    <strong>Can't be placed on credit.</strong>
+                    <field name="ucp_credit_note" nolabel="1" readonly="1" class="d-inline"/>
+                    Settle open ePromo invoices or ask ePromo to raise the credit limit, or make the order smaller, then confirm again.
+                </div>
+                <div class="alert alert-warning mb-2" role="alert" attrs="{'invisible': [('ucp_quote_messages', '=', False)]}">
+                    <field name="ucp_quote_messages" nolabel="1" readonly="1"/>
+                </div>
+                <div class="alert alert-danger mb-2" role="alert" attrs="{'invisible': ['|', ('ucp_vat_ok', '!=', False), ('ucp_vat_check', '=', False)]}">
+                    <i class="fa fa-exclamation-triangle mr-1" title="VAT differs"/>
+                    <field name="ucp_vat_check" nolabel="1" readonly="1" class="d-inline"/>
+                </div>
+                <group>
+                    <group>
+                        <field name="ucp_context_id" readonly="1" string="For"/>
+                        <field name="ucp_delivery_option_id" string="Delivery" required="1"
+                              
+                               options="{'no_create': True, 'no_open': True}" attrs="{'invisible': [('ucp_delivery_option_ids', '=', [])]}"/>
+                        <field name="ucp_free_delivery_info" readonly="1" attrs="{'invisible': [('ucp_free_delivery_info', '=', False)]}"/>
+                    </group>
+                    <group>
+                        <field name="ucp_credit_info" readonly="1" string="ePromo credit"/>
+                        <field name="ucp_min_order_info" readonly="1" string="Minimum order" attrs="{'invisible': [('ucp_min_order_ok', '=', False)]}"
+                              />
+                    </group>
+                </group>
+                <field name="order_line" readonly="1" force_save="1" nolabel="1">
+                    <tree>
+                        <field name="display_type" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="product_id"/>
+                        <field name="product_qty" string="Quantity"/>
+                        <field name="price_unit" string="ePromo price"/>
+                        <field name="taxes_id" widget="many2many_tags"/>
+                        <field name="price_subtotal" string="Amount"/>
+                    </tree>
+                </field>
+                <group class="oe_subtotal_footer">
+                    <field name="amount_untaxed"/>
+                    <field name="amount_tax"/>
+                    <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                </group>
+                <footer>
+                    <button name="action_ucp_place" type="object" string="Place order" class="btn-primary"
+                            data-hotkey="q" attrs="{'invisible': ['|', ('ucp_min_order_ok', '=', False), ('ucp_credit_ok', '=', False)]}"/>
+                    <button name="action_ucp_back" type="object" string="Back" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_purchase_order_tree_ucp" model="ir.ui.view">
+        <field name="name">purchase.order.tree.ucp</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="ucp_context_id" optional="show"/>
+                <field name="ucp_order_number" optional="show"/>
+                <field name="ucp_order_status" optional="show"/>
+                <field name="ucp_order_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Opened from an order: says which order Add puts items on. -->
+    <record id="view_ucp_catalog_search_form_po" model="ir.ui.view">
+        <field name="name">ucp.epromo.catalog.search.form.po</field>
+        <field name="model">ucp.epromo.catalog.search</field>
+        <field name="inherit_id" ref="ucp_epromo_base.view_ucp_catalog_search_form"/>
+        <field name="arch" type="xml">
+            <field name="query" position="after">
+                <field name="purchase_id" attrs="{'invisible': [('purchase_id', '=', False)]}"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="action_ucp_purchase_orders" model="ir.actions.act_window">
+        <field name="name">ePromo Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('ucp_context_id', '!=', False)]</field>
+    </record>
+
+</odoo>

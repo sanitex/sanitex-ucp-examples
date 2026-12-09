@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_ucp_config_form" model="ir.ui.view">
+        <field name="name">ucp.epromo.config.form</field>
+        <field name="model">ucp.epromo.config</field>
+        <field name="arch" type="xml">
+            <form create="false" duplicate="false">
+                <header>
+                    <button name="action_discover" type="object" string="Discover endpoints"
+                            class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Merchant (ePromo)">
+                            <field name="base_url"/>
+                            <field name="shopping_endpoint"/>
+                            <field name="issuer"/>
+                            <field name="authorization_endpoint"/>
+                            <field name="token_endpoint"/>
+                        </group>
+                        <group string="This client (public / PKCE)">
+                            <field name="external_base_url"/>
+                            <field name="redirect_uri"/>
+                            <field name="profile_url"/>
+                            <field name="client_id" placeholder="Paste the client_id from ePromo"/>
+                        </group>
+                    </group>
+                    <group string="Accounting (middle path)">
+                        <field name="auto_create_vendor_bill"/>
+                        <field name="vendor_partner_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ucp_config_tree" model="ir.ui.view">
+        <field name="name">ucp.epromo.config.tree</field>
+        <field name="model">ucp.epromo.config</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false">
+                <field name="name"/>
+                <field name="base_url"/>
+                <field name="client_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ucp_config" model="ir.actions.act_window">
+        <field name="name">ePromo Connection</field>
+        <field name="res_model">ucp.epromo.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

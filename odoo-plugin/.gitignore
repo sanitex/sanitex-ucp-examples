@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Odoo / local runtime (Docker named volumes hold the DB + tokens — never in repo)
+*.log
+data_dir/
+filestore/
+.odoorc
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local env overrides
+.env
+docker-compose.override.yml

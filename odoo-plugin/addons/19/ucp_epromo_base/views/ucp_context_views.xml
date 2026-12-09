@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_ucp_context_search" model="ir.ui.view">
+        <field name="name">ucp.epromo.context.search</field>
+        <field name="model">ucp.epromo.context</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_name"/>
+                <field name="channel_label"/>
+                <field name="address"/>
+                <field name="warehouse_id"/>
+                <filter name="b2b" string="Company channels (B2B)"
+                        domain="[('context_type','=','b2b')]"/>
+                <filter name="b2c" string="Delivery addresses (B2C)"
+                        domain="[('context_type','=','b2c')]"/>
+                <separator/>
+                <filter name="bound" string="Bound to a warehouse"
+                        domain="[('is_bound','=',True)]"/>
+                <filter name="switched_off" string="Link switched off"
+                        domain="[('warehouse_id','!=',False),('is_bound','=',False)]"/>
+                <filter name="unbound" string="Not bound"
+                        domain="[('warehouse_id','=',False)]"/>
+                <separator/>
+                <filter name="unavailable" string="No longer offered by ePromo"
+                        domain="[('is_available','=',False)]"/>
+                <group>
+                    <filter name="group_company" string="Company"
+                            context="{'group_by':'company_name'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by':'context_type'}"/>
+                    <filter name="group_wh" string="Warehouse" context="{'group_by':'warehouse_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_ucp_context_tree" model="ir.ui.view">
+        <field name="name">ucp.epromo.context.tree</field>
+        <field name="model">ucp.epromo.context</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0" decoration-muted="not is_available">
+                <field name="company_name"/>
+                <field name="channel_label"/>
+                <field name="address"/>
+                <field name="warehouse_id" decoration-success="is_bound and is_available"
+                       decoration-danger="is_bound and not is_available"
+                       decoration-muted="warehouse_id and not is_bound"/>
+                <field name="is_bound" widget="boolean_toggle" string="Linked to Odoo" readonly="not warehouse_id"/>
+                <field name="is_consented" widget="boolean_toggle" readonly="1" optional="show"/>
+                <field name="context_type" optional="hide"/>
+                <field name="is_available" widget="boolean_toggle" readonly="1" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ucp_context_form" model="ir.ui.view">
+        <field name="name">ucp.epromo.context.form</field>
+        <field name="model">ucp.epromo.context</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_switch_here" type="object" string="Set active"
+                            class="btn-primary"/>
+                    <button name="action_check_credit" type="object" string="Check credit"
+                            class="btn-secondary" invisible="context_type != 'b2b'"/>
+                </header>
+                <sheet>
+                    <field name="is_available" invisible="1"/>
+                    <div class="alert alert-danger" role="alert" invisible="is_available">
+                        <i class="fa fa-exclamation-triangle me-1" title="Warning"/>
+                        ePromo no longer lists this channel for the linked login, so it refuses orders
+                        for it. Bind the warehouse to a channel ePromo still lists.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="label"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="account_id"/>
+                            <field name="context_type"/>
+                            <field name="company_name"/>
+                            <field name="channel_label"/>
+                            <field name="address"/>
+                        </group>
+                        <group>
+                            <field name="warehouse_id"/>
+                            <field name="is_bound" widget="boolean_toggle" readonly="not warehouse_id"/>
+                            <field name="is_consented"/>
+                            <field name="is_current"/>
+                            <field name="context_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ucp_context" model="ir.actions.act_window">
+        <field name="name">Ordering Contexts</field>
+        <field name="res_model">ucp.epromo.context</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ucp_context_search"/>
+        <field name="context">{'search_default_b2b': 1, 'search_default_group_company': 1}</field>
+    </record>
+
+</odoo>

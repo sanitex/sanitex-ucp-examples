@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_ucp_message_form" model="ir.ui.view">
+        <field name="name">ucp.epromo.message.form</field>
+        <field name="model">ucp.epromo.message</field>
+        <field name="arch" type="xml">
+            <form string="ePromo">
+                <field name="link_url" invisible="1"/>
+                <field name="message" nolabel="1" readonly="1"/>
+                <footer>
+                    <button name="action_open_link" type="object" string="Open" class="btn-primary"
+                            attrs="{'invisible': [('link_url', '=', False)]}"/>
+                    <button name="action_close" type="object" string="OK" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

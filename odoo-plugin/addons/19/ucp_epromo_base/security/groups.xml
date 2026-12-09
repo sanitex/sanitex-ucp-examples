@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="res_groups_privilege_ucp_epromo" model="res.groups.privilege">
+        <field name="name">ePromo UCP</field>
+        <field name="sequence">20</field>
+        <field name="category_id" ref="base.module_category_supply_chain"/>
+    </record>
+
+    <record id="group_ucp_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="privilege_id" ref="res_groups_privilege_ucp_epromo"/>
+        <field name="comment">Search the catalogue, build carts, place credit orders.</field>
+    </record>
+
+    <record id="group_ucp_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="privilege_id" ref="res_groups_privilege_ucp_epromo"/>
+        <field name="implied_ids" eval="[(4, ref('group_ucp_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+        <field name="comment">Configure the connection, link accounts, bind warehouses to channels, run the nightly job.</field>
+    </record>
+
+</odoo>

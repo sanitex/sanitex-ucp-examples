@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_ucp_root" name="ePromo"
+              web_icon="ucp_epromo_base,static/description/icon.png" sequence="90"/>
+
+    <!-- Operations (users) -->
+    <menuitem id="menu_ucp_catalog" name="Catalogue Search"
+              parent="menu_ucp_root" action="action_ucp_catalog_search"
+              groups="ucp_epromo_base.group_ucp_user" sequence="10"/>
+
+    <!-- Configuration (managers) -->
+    <menuitem id="menu_ucp_config_root" name="Configuration"
+              parent="menu_ucp_root" groups="ucp_epromo_base.group_ucp_manager" sequence="90"/>
+
+    <menuitem id="menu_ucp_settings" name="Settings"
+              parent="menu_ucp_config_root" action="action_ucp_settings"
+              groups="ucp_epromo_base.group_ucp_manager" sequence="5"/>
+
+    <menuitem id="menu_ucp_config" name="Connection"
+              parent="menu_ucp_config_root" action="action_ucp_config"
+              groups="ucp_epromo_base.group_ucp_manager" sequence="10"/>
+
+    <menuitem id="menu_ucp_account" name="Account"
+              parent="menu_ucp_config_root" action="action_ucp_account"
+              groups="ucp_epromo_base.group_ucp_manager" sequence="20"/>
+
+    <menuitem id="menu_ucp_context" name="Ordering Contexts"
+              parent="menu_ucp_config_root" action="action_ucp_context"
+              groups="ucp_epromo_base.group_ucp_manager" sequence="30"/>
+
+    <menuitem id="menu_ucp_product" name="Product Mapping"
+              parent="menu_ucp_config_root" action="action_ucp_product"
+              groups="ucp_epromo_base.group_ucp_manager" sequence="40"/>
+
+</odoo>

@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Default theme = ePromo (fresh greens + orange accent). */
+@theme {
+  --color-brand-50: #f0f9f1;
+  --color-brand-100: #dbf0de;
+  --color-brand-200: #b9e1be;
+  --color-brand-300: #8acb94;
+  --color-brand-400: #57ad66;
+  --color-brand-500: #359047;
+  --color-brand-600: #257537;
+  --color-brand-700: #1e5d2e;
+  --color-brand-800: #1b4a28;
+  --color-brand-900: #173d23;
+  --color-accent-400: #ff8a3d;
+  --color-accent-500: #f5701a;
+  --color-accent-600: #d95a0c;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --page: #f7f8f6;
+}
+
+/* Per-store themes: the [store] layout (and each landing card) sets
+   data-store, and every bg-brand-* / text-brand-* utility resolves its
+   variable from the nearest ancestor — so one component tree renders in
+   either brand without any store-specific class names. */
+[data-store="officeday"] {
+  --page: #f5f7fb;
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe6fe;
+  --color-brand-200: #bfd3fe;
+  --color-brand-300: #93b4fd;
+  --color-brand-400: #6090fa;
+  --color-brand-500: #3b6cf6;
+  --color-brand-600: #2554e9;
+  --color-brand-700: #1d41d6;
+  --color-brand-800: #1e37ad;
+  --color-brand-900: #1e3389;
+  --color-accent-400: #f0654a;
+  --color-accent-500: #e8472b;
+  --color-accent-600: #c93a20;
+}
+
+html,
+body {
+  background: var(--page);
+  color: #1c2620;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+/* Utility: clamp product titles to two lines */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

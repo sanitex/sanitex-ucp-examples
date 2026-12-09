@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Catalogue search — a full page, not a dialog -->
+    <record id="view_ucp_catalog_search_form" model="ir.ui.view">
+        <field name="name">ucp.epromo.catalog.search.form</field>
+        <field name="model">ucp.epromo.catalog.search</field>
+        <field name="arch" type="xml">
+            <form string="ePromo Catalogue" create="false">
+                <sheet>
+                    <group>
+                        <!-- Channels come from ePromo; they are never made by hand. -->
+                        <field name="context_id" options="{'no_create': True}"/>
+                        <field name="query" placeholder="e.g. miltai"/>
+                    </group>
+                    <div class="oe_button_box">
+                        <button name="action_search" type="object" string="Search"
+                                class="btn-primary"/>
+                    </div>
+                    <field name="result_ids" nolabel="1">
+                        <kanban create="0" edit="0" delete="0" class="o_ucp_catalog_kanban">
+                            <field name="title"/>
+                            <field name="item_id"/>
+                            <field name="price"/>
+                            <field name="currency"/>
+                            <field name="unit_price_display"/>
+                            <field name="vat_rate"/>
+                            <field name="measure_unit"/>
+                            <field name="add_qty"/>
+                            <field name="in_order_info"/>
+                            <field name="image_url"/>
+                            <field name="available"/>
+                            <field name="storage_class"/>
+                            <field name="stock_text"/>
+                            <field name="minimum_quantity"/>
+                            <field name="quantity_increment"/>
+                            <field name="is_mapped"/>
+                            <field name="mapped_product_id"/>
+                            <templates>
+                                <t t-name="kanban-box">
+                                    <div class="oe_kanban_card oe_kanban_global_click p-2">
+                                        <div class="text-center mb-2 d-flex align-items-center justify-content-center"
+                                             style="height: 120px;">
+                                            <img t-if="record.image_url.value"
+                                                 t-att-src="record.image_url.value"
+                                                 t-att-alt="record.title.value" loading="lazy"
+                                                 style="max-height: 120px; max-width: 100%; object-fit: contain;"/>
+                                            <i t-if="!record.image_url.value"
+                                               class="fa fa-cube fa-3x text-muted opacity-25"
+                                               title="No product image"/>
+                                        </div>
+                                        <div style="min-height: 44px;">
+                                            <strong t-esc="record.title.value"/>
+                                        </div>
+                                        <div class="text-muted small font-monospace mb-1">
+                                            <t t-esc="record.item_id.value"/>
+                                        </div>
+                                        <div>
+                                            <span class="h5 me-1">
+                                                <t t-esc="record.price.value"/> <t t-esc="record.currency.value or 'EUR'"/>
+                                            </span>
+                                            <span class="text-muted small" t-if="record.unit_price_display.value">
+                                                <t t-esc="record.unit_price_display.value"/>
+                                            </span>
+                                            <span class="text-muted small ms-1" t-if="record.vat_rate.raw_value">
+                                                + <t t-esc="record.vat_rate.raw_value"/>% PVM
+                                            </span>
+                                        </div>
+                                        <div class="small text-muted">
+                                            Likutis: <t t-esc="record.stock_text.value or '—'"/>
+                                        </div>
+                                        <div class="small text-muted" t-if="record.minimum_quantity.raw_value &gt; 1 or record.quantity_increment.raw_value &gt; 1">
+                                            Min. <t t-esc="record.minimum_quantity.value or 1"/><t t-if="record.quantity_increment.raw_value &gt; 1">, kartotinis <t t-esc="record.quantity_increment.value"/></t>
+                                        </div>
+                                        <div class="mt-2 mb-2 d-flex flex-wrap gap-1">
+                                            <span class="badge text-bg-info"
+                                                  t-if="record.storage_class.raw_value == 'frozen'">❄ Šaldyta</span>
+                                            <span class="badge text-bg-primary"
+                                                  t-if="record.storage_class.raw_value == 'termo'">Šaldoma</span>
+                                            <span class="badge text-bg-secondary"
+                                                  t-if="!record.available.raw_value">Nėra</span>
+                                            <span class="badge text-bg-success"
+                                                  t-if="record.is_mapped.raw_value">✓ Mapped</span>
+                                        </div>
+                                        <div class="small text-success mb-1" t-if="record.in_order_info.raw_value">
+                                            <i class="fa fa-check me-1"/><t t-esc="record.in_order_info.raw_value"/>
+                                        </div>
+                                        <div class="d-flex gap-1">
+                                            <button name="action_map" type="object"
+                                                    class="btn btn-sm btn-outline-secondary"
+                                                    t-if="!record.is_mapped.raw_value">Map</button>
+                                            <button name="action_add_selected" type="object"
+                                                    class="btn btn-sm btn-primary flex-grow-1">
+                                                <i class="fa fa-plus me-1"/>Add <t t-esc="record.add_qty.raw_value"/> <t t-esc="record.measure_unit.raw_value or ''"/> to order
+                                            </button>
+                                        </div>
+                                    </div>
+                                </t>
+                            </templates>
+                        </kanban>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ucp_catalog_search" model="ir.actions.act_window">
+        <field name="name">Catalogue Search</field>
+        <field name="res_model">ucp.epromo.catalog.search</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+</odoo>

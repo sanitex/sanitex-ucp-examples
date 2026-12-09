@@ -1,0 +1,38 @@
+/* ePromo catalogue: force a fixed 5-column card grid.
+   Odoo 18's ungrouped kanban is flexbox with fixed-width records
+   (width: var(--KanbanRecord-width) ≈ 320px), so a ~1500px form only fits 4.
+   We scope on the one2many field's stable name attribute (the arch `class`
+   on <kanban> does NOT reach .o_kanban_renderer inside an x2many field),
+   and override the flow with an explicit grid. */
+.o_field_widget[name="result_ids"] .o_kanban_renderer.o_kanban_ungrouped {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    align-items: start;
+}
+
+/* let each card fill its grid cell — neutralise Odoo's fixed width/margins */
+.o_field_widget[name="result_ids"] .o_kanban_renderer.o_kanban_ungrouped .o_kanban_record {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+}
+
+/* narrower screens: relax to 3, then 2 columns so cards stay legible */
+@media (max-width: 1400px) {
+    .o_field_widget[name="result_ids"] .o_kanban_renderer.o_kanban_ungrouped {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+@media (max-width: 900px) {
+    .o_field_widget[name="result_ids"] .o_kanban_renderer.o_kanban_ungrouped {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+/* The ePromo channel on an order, in full: Odoo 19 cuts a read-only many2one link to one line. */
+.o_field_widget[name="ucp_context_id"] .o_form_uri {
+    white-space: normal;
+    text-overflow: clip;
+}

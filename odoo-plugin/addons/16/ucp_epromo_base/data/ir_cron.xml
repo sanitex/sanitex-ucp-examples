@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vacuum stale PKCE flow rows. -->
+    <record id="ir_cron_ucp_gc_flows" model="ir.cron">
+        <field name="name">ePromo: vacuum OAuth flow states</field>
+        <field name="model_id" ref="model_ucp_epromo_oauth_flow"/>
+        <field name="state">code</field>
+        <field name="code">model.gc_expired()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+        <field name="nextcall"
+               eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 03:00:00')"/>
+        <field name="numbercall">-1</field>
+    </record>
+</odoo>

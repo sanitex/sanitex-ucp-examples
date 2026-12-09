@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_ucp" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.ucp</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('settings')]" position="inside">
+                <div class="app_settings_block" data-string="ePromo UCP" string="ePromo UCP" data-key="ucp_epromo_base">
+
+                    <!-- Merchant creds the admin enters -->
+                    <h2>ePromo merchant</h2>
+<div class="row mt16 o_settings_container" name="ucp_merchant">
+                        <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">ePromo base URL</span><div class="text-muted">Merchant discovery root</div><div class="content-group mt8">
+                            <field name="ucp_base_url"/>
+                        </div></div></div>
+                        <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">client_id</span><div class="text-muted">Public OAuth client_id provisioned by ePromo</div><div class="content-group mt8">
+                            <field name="ucp_client_id"
+                                   placeholder="Enter the client_id from ePromo"/>
+                        </div></div></div>
+                    </div>
+
+                    <!-- Account — sign in -->
+                    <h2>ePromo account</h2>
+<div class="row mt16 o_settings_container" name="ucp_account">
+                        <div class="col-12 o_setting_box">
+                            <field name="ucp_account_id" invisible="1"/>
+                            <field name="ucp_account_linked" invisible="1"/>
+                            <field name="ucp_account_needs_reconnect" invisible="1"/>
+                            <div class="text-muted mb-2">
+                                Sign in to ePromo, then open the account to bind warehouses to contexts.
+                            </div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="badge text-bg-success" attrs="{'invisible': ['|', ('ucp_account_linked', '=', False), ('ucp_account_needs_reconnect', '!=', False)]}"
+                                     >Connected</span>
+                                <span class="badge text-bg-danger" attrs="{'invisible': [('ucp_account_needs_reconnect', '=', False)]}"
+                                     >Reconnect required</span>
+                                <span class="badge text-bg-secondary" attrs="{'invisible': [('ucp_account_linked', '!=', False)]}">Not connected</span>
+                                <strong><field name="ucp_account_info" readonly="1" nolabel="1"/></strong>
+                            </div>
+                            <div class="alert alert-danger mt-1 mb-1" role="alert" attrs="{'invisible': [('ucp_account_needs_reconnect', '=', False)]}"
+                                >
+                                <i class="fa fa-exclamation-triangle me-1" title="Warning"/>
+                                ePromo revoked this session — <b>Reconnect</b> below to restore
+                                ordering, pricing and credit checks.
+                            </div>
+                            <div class="text-muted">
+                                <field name="ucp_account_detail" readonly="1" nolabel="1"/>
+                            </div>
+                            <div class="text-muted small" attrs="{'invisible': [('ucp_account_token', '=', False)]}">
+                                <field name="ucp_account_token" readonly="1" nolabel="1"/>
+                            </div>
+                            <!-- Gate: cannot link until base URL + client_id are set -->
+                            <div class="alert alert-warning mt-2 mb-0" role="alert" attrs="{'invisible': ['|', ('ucp_account_linked', '!=', False), '&amp;', ('ucp_base_url', '!=', False), ('ucp_client_id', '!=', False)]}"
+                                >
+                                Enter the <b>ePromo base URL</b> and <b>client_id</b> above and click
+                                <b>Save</b> to enable linking.
+                            </div>
+                            <div class="mt-2">
+                                <button name="action_ucp_connect" type="object"
+                                        string="Connect to ePromo" class="btn-primary" attrs="{'invisible': ['|', '|', ('ucp_account_linked', '!=', False), ('ucp_base_url', '=', False), ('ucp_client_id', '=', False)]}"
+                                       />
+                                <button name="action_ucp_connect" type="object"
+                                        string="Reconnect now" class="btn-danger" attrs="{'invisible': [('ucp_account_needs_reconnect', '=', False)]}"
+                                       />
+                                <button name="action_ucp_connect" type="object"
+                                        string="Reconnect" class="btn-secondary" attrs="{'invisible': ['|', ('ucp_account_linked', '=', False), ('ucp_account_needs_reconnect', '!=', False)]}"
+                                       />
+                                <button name="action_ucp_open_account" type="object"
+                                        string="Open account →" class="btn-link" attrs="{'invisible': [('ucp_account_id', '=', False)]}"
+                                       />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vendor (full width so it isn't cramped) -->
+                    <h2>ePromo vendor</h2>
+<div class="row mt16 o_settings_container" name="ucp_vendor">
+                        <div class="col-12 o_setting_box">
+                            <label for="ucp_vendor_partner_id" string="ePromo vendor" class="fw-bold"/>
+                            <div class="text-muted mb-1">
+                                Supplier that ePromo orders and bills are booked against.
+                                Leave blank to auto-create an "ePromo" supplier.
+                            </div>
+                            <field name="ucp_vendor_partner_id"/>
+                        </div>
+                    </div>
+
+                    <!-- Registration reference — one-time, done outside Odoo. Demoted to the bottom. -->
+                    <h2>Registration — one-time setup with ePromo</h2>
+<div class="row mt16 o_settings_container" name="ucp_registration">
+                        <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">This Odoo public URL</span><div class="text-muted">Origin used for the redirect and the UCP-Agent profile</div><div class="content-group mt8">
+                            <field name="ucp_external_base_url"/>
+                        </div></div></div>
+                        <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">Redirect URI</span><div class="text-muted">Register this callback with ePromo (must match exactly)</div><div class="content-group mt8">
+                            <field name="ucp_redirect_uri" widget="CopyClipboardChar"/>
+                        </div></div></div>
+                        <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">Hosted profile URL</span><div class="text-muted">UCP-Agent identity served by this Odoo</div><div class="content-group mt8">
+                            <field name="ucp_profile_url" widget="CopyClipboardChar"/>
+                        </div></div></div>
+                        <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">Validate</span><div class="text-muted">Checks discovery + that this Odoo serves its UCP profile. Does not sign in.</div><div class="content-group mt8">
+                            <button name="action_ucp_validate" type="object"
+                                    string="Validate settings" class="btn-secondary"/>
+                        </div></div></div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_ucp_settings" model="ir.actions.act_window">
+        <field name="name">ePromo Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'ucp_epromo_base'}</field>
+    </record>
+
+</odoo>

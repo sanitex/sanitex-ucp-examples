@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_ucp_purchase_orders" name="ePromo Orders (POs)"
+              parent="ucp_epromo_base.menu_ucp_root" action="action_ucp_purchase_orders"
+              groups="ucp_epromo_base.group_ucp_user" sequence="20"/>
+
+</odoo>
